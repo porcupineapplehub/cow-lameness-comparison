@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Results</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f7fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .header {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            padding: 2rem;
+            background: white;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h1 { color: #2d3748; margin-bottom: 1rem; }
+
+        .celebration-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Bell Curve Graph */
+        .graph-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+            margin: 2rem 0;
+            background: linear-gradient(to bottom, transparent 95%, #e2e8f0 95%);
+        }
+
+        .bell-curve {
+            width: 100%;
+            height: 100%;
+            fill: rgba(66, 153, 225, 0.2);
+            stroke: #4299e1;
+            stroke-width: 3;
+        }
+
+        /* User Marker */
+        .marker {
+            position: absolute;
+            bottom: 0;
+            width: 4px;
+            height: 100%;
+            background: #e53e3e;
+            transition: left 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            left: 0; /* Animated via JS */
+        }
+
+        .marker-label {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #e53e3e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .marker-label::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid #e53e3e;
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #2b6cb0, #4299e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 1rem 0;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #4a5568;
+            line-height: 1.6;
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #4299e1;
+        }
+
+        .highlight { color: #2b6cb0; font-weight: bold; }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+            z-index: 5;
+        }
+        
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="levels.html" class="back-btn">← Back to Map</a>
+        <span style="font-weight: bold; color: #2d3748;">Final Results</span>
+    </header>
+
+    <div class="container">
+        <h1>Course Completed!</h1>
+        
+        <!-- Use Group Photo -->
+        <img src="Photos/group_photo.png" alt="Team Celebration" class="celebration-img" onerror="this.style.display='none'">
+        
+        <h2>Accuracy Ranking</h2>
+        <div class="score-display">Top <span id="percentile">--</span>%</div>
+        
+        <div class="graph-container">
+            <svg class="bell-curve" viewBox="0 0 300 150" preserveAspectRatio="none">
+                <path d="M0,150 C60,150 100,20 150,20 C200,20 240,150 300,150" />
+            </svg>
+            <div id="marker" class="marker">
+                <div class="marker-label">You</div>
+            </div>
+        </div>
+
+        <p id="message" class="message">Calculating your performance...</p>
+    </div>
+
+    <script>
+        // Create Confetti
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#FFA500'];
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = -10 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Trigger Confetti
+            createConfetti();
+            
+            // Get last deviation from game or generate random
+            // Lower is better
+            let deviation = parseFloat(localStorage.getItem('cowGame_lastDeviation'));
+            if (isNaN(deviation)) {
+                deviation = (Math.random() * 1.5).toFixed(2); // Random 0.00 to 1.50
+            }
+            
+            const elPercentile = document.getElementById('percentile');
+            const elMessage = document.getElementById('message');
+            const elMarker = document.getElementById('marker');
+            
+            // Update Text to show Deviation instead of Percentile
+            // Find the element containing "Top" and change it
+            // Actually, I should change the HTML structure to support "Deviation" label better.
+            // But I can just replace the content of .score-display
+            
+            const scoreDisplay = document.querySelector('.score-display');
+            scoreDisplay.innerHTML = `<span id="percentile">${deviation}</span> <span style="font-size: 1.5rem;">SD</span>`;
+            // Update header
+            document.querySelector('h2').textContent = "Mean Deviation";
+            
+            // Determine rank for messaging
+            if (deviation <= 0.5) {
+                elMessage.innerHTML = `🎉 <strong>Outstanding!</strong> You are just <span class="highlight">${deviation} SD</span> away from the mean response. Your detection skills are expert level!`;
+            } else if (deviation <= 1.0) {
+                elMessage.innerHTML = `<strong>Great Job!</strong> You are <span class="highlight">${deviation} SD</span> away from the mean. You have a solid understanding of lameness.`;
+            } else {
+                elMessage.innerHTML = `<strong>Good Effort!</strong> You are <span class="highlight">${deviation} SD</span> away from the mean. Keep practicing to sharpen your eye!`;
+            }
+            
+            // Update Graph Marker
+            // Map deviation to graph position.
+            // 0 SD = Center (50%)? Or Right?
+            // "Better than 90%" -> High Score.
+            // Here, 0 deviation is "Best".
+            // Let's say Bell Curve X-axis is Deviation.
+            // Center = 0? No, Bell curve usually represents population distribution.
+            // Center = Average User Deviation (say 1.0).
+            // Left = 0 (Perfect). Right = 2+ (Poor).
+            // Let's map Deviation 0 -> 90% (Right side of graph as "Good" visual? Or Left side?)
+            // Usually "You are here" on a bell curve:
+            // If X-axis is "Error": 0 is Left.
+            // If X-axis is "Accuracy": High is Right.
+            // Let's treat the graph as "Accuracy Distribution".
+            // Low Deviation = High Accuracy = Right side.
+            // High Deviation = Low Accuracy = Left side.
+            
+            // Map: Deviation 0 -> 90%
+            // Deviation 2 -> 10%
+            
+            let graphPos = 90 - (deviation * 40); 
+            // dev 0 -> 90
+            // dev 1 -> 50
+            // dev 2 -> 10
+            
+            graphPos = Math.max(5, Math.min(95, graphPos));
+            
+            setTimeout(() => {
+                elMarker.style.left = graphPos + '%';
+            }, 300);
+        });
+    </script>
+</body>
+</html>

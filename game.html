@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cow Lameness Triple Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #f0fdf4, #dbeafe);
+            padding: 2rem;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        /* Prevent pull-to-refresh on mobile */
+        body {
+            overscroll-behavior-y: contain;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0;
+        }
+
+        .description {
+            display: none; /* Hide description */
+        }
+
+        .comparison-card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .comparison-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            justify-content: center;
+        }
+        
+        .video-wrapper {
+            flex: 1;
+            max-width: 45%; /* Restrict width to make it smaller */
+        }
+        
+        .video-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 0.75rem;
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        .video-wrapper {
+            flex: 1;
+        }
+
+        .video-title {
+            text-align: center;
+            font-size: 1.25rem;
+            color: #374151;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .video-title[data-side]::before {
+            content: attr(data-desktop-label);
+        }
+
+        .video-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 0.75rem;
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        .video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-error {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .video-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .likert-container {
+            padding: 1.5rem;
+            background-color: #f9fafb;
+            border-radius: 0.5rem;
+        }
+
+        .likert-title {
+            text-align: center;
+            font-size: 1rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .likert-description {
+            text-align: center;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .likert-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto;
+            gap: 0.5rem;
+        }
+
+        .likert-option {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .likert-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 0.75rem;
+            padding: 0;
+            transition: transform 0.2s;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .likert-button:hover {
+            transform: scale(1.1);
+        }
+
+        .likert-circle {
+            border-radius: 50%;
+            border: 2px solid;
+            display: block;
+        }
+
+            .likert-label {
+                font-size: 0.7rem;
+                max-width: none;
+                white-space: nowrap;
+                text-align: center;
+                line-height: 1.2;
+                min-height: 1em; /* Maintain height */
+            }
+            
+            .likert-options {
+                gap: 0.25rem;
+            }
+
+        .likert-option.selected {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+
+        .submit-button {
+            display: block;
+            margin: 2rem auto;
+            padding: 1rem 3rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: white;
+            background-color: #10b981;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            background-color: #059669;
+            transform: scale(1.05);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #d1fae5;
+            border-radius: 0.5rem;
+            color: #065f46;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .success-details {
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            font-weight: normal;
+        }
+
+        .results-table {
+            margin-top: 1rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .results-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .results-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .title {
+                font-size: 1.75rem;
+            }
+
+            .description {
+                font-size: 1rem;
+            }
+
+            .comparison-card {
+                padding: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .comparison-title {
+                font-size: 1.25rem;
+            }
+
+            .video-container {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: center;
+            }
+            
+            .video-wrapper {
+                max-width: 100%; /* Full width on mobile */
+                width: 100%;
+            }
+
+            .video-title {
+                font-size: 1rem;
+            }
+            
+            /* Change to Cow A / Cow B on mobile */
+            .video-title[data-side]::before {
+                content: attr(data-mobile-label);
+            }
+
+            .likert-container {
+                padding: 1rem 0.5rem;
+            }
+
+            .likert-options {
+                flex-wrap: nowrap;
+                gap: 0.15rem;
+                justify-content: space-between;
+                position: relative;
+                align-items: flex-start;
+                padding: 0 0.25rem;
+            }
+
+            .likert-option {
+                flex-direction: column;
+                padding: 0.5rem 0.1rem;
+                min-width: 0;
+                flex: 0 1 auto;
+                align-items: center;
+            }
+
+            .likert-option:active {
+                transform: scale(0.95);
+            }
+
+            .likert-button {
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 40px;
+            }
+            
+            /* Make leftmost and rightmost buttons smaller on mobile */
+            .likert-option:first-child .likert-circle,
+            .likert-option:last-child .likert-circle {
+                width: 36px !important;
+                height: 36px !important;
+            }
+
+            .likert-label {
+                font-size: 0.7rem;
+                max-width: none;
+                white-space: nowrap;
+                text-align: center;
+                line-height: 1.2;
+                /* No more display: none hacks, content is controlled by JS */
+            }
+            
+            /* Adjust button sizes for mobile */
+            .likert-option:first-child .likert-circle,
+            .likert-option:last-child .likert-circle {
+                width: 36px !important;
+                height: 36px !important;
+            }
+
+            .submit-button {
+                width: 100%;
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+
+            .results-table {
+                overflow-x: auto;
+            }
+
+            .results-table table {
+                font-size: 0.875rem;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Additional mobile-specific improvements */
+        @media (max-width: 480px) {
+            .title {
+                font-size: 1.5rem;
+            }
+
+            .comparison-title {
+                font-size: 1.125rem;
+            }
+
+            .likert-title {
+                font-size: 0.875rem;
+            }
+
+            .likert-description {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Prevent zooming on input focus (iOS) */
+        @media (max-width: 768px) {
+            button {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Better touch targets */
+        @media (hover: none) and (pointer: coarse) {
+            .likert-button {
+                padding: 0.5rem;
+                min-width: 44px;
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .likert-option {
+                cursor: pointer;
+                -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        /* Improve video performance on mobile */
+        @media (max-width: 768px) {
+            .video-box video {
+                /* Optimize for mobile playback */
+                will-change: transform;
+            }
+        }
+
+        /* Grading Overlay Styles */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .grading-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .grading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        .star-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+        
+        .result-star {
+            font-size: 3rem;
+            color: #e5e7eb;
+            transition: color 0.3s, transform 0.3s;
+        }
+        
+        .result-star.gold {
+            color: #ffd700;
+            transform: scale(1.2);
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .result-message {
+            color: #4b5563;
+            margin-bottom: 1.5rem;
+        }
+        
+        .action-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            background: #059669;
+        }
+        
+        .action-btn.retry {
+            background: #ef4444;
+        }
+        
+        .action-btn.retry:hover {
+            background: #dc2626;
+        }
+
+        /* Carousel & Graph Styles */
+        .carousel-container {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .carousel-slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .carousel-slide.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .graph-container-small {
+            position: relative;
+            height: 120px;
+            width: 100%;
+            margin: 1rem 0;
+            background: linear-gradient(to bottom, transparent 95%, #e2e8f0 95%);
+        }
+        
+        .bell-curve {
+            width: 100%;
+            height: 100%;
+            fill: rgba(16, 185, 129, 0.2); /* Green tint */
+            stroke: #10b981;
+            stroke-width: 3;
+        }
+        
+        .marker {
+            position: absolute;
+            bottom: 0;
+            width: 4px;
+            height: 100%;
+            background: #e53e3e;
+            transition: left 1s ease-out;
+        }
+        
+        .marker-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #e53e3e;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+        
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-btn {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #4b5563;
+        }
+        
+        .nav-btn:hover {
+            background: #e5e7eb;
+        }
+        
+        .nav-dots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #d1d5db;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .dot.active {
+            background: #10b981;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="position: relative;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <a href="levels.html" style="text-decoration: none; color: #6b7280;" data-i18n="backToLevels">← Back to Levels</a>
+            
+            <!-- My Cows Toggle -->
+            <a href="upload.html" title="My Cows" style="text-decoration: none; font-size: 1.5rem; background: white; padding: 5px 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                🐄
+            </a>
+        </div>
+        
+        <div class="header">
+            <h1 class="title" data-i18n="gameTitle">Which cow is more lame, and by how much?</h1>
+            <p class="description" data-i18n="gameSubtitle">Compare pairs of cows and rate their lameness differences</p>
+        </div>
+
+        <div id="comparisons-container"></div>
+
+        <button id="submit-button" class="submit-button" disabled data-i18n="submitBtn">
+            Submit All Ratings
+        </button>
+
+        <div id="success-message" style="display: none;"></div>
+        
+        <!-- Grading Overlay -->
+        <div id="grading-overlay" class="overlay">
+            <div class="grading-card">
+                <div id="grading-loading">
+                    <div class="grading-spinner"></div>
+                    <h2>Analyzing Results...</h2>
+                </div>
+                
+                <div id="grading-result" style="display: none;">
+                    <h2 id="result-title" class="result-title">Level Complete!</h2>
+                    <div class="star-container">
+                        <span class="result-star">★</span>
+                        <span class="result-star">★</span>
+                        <span class="result-star">★</span>
+                    </div>
+                    
+                    <!-- Carousel for Graphs -->
+                    <div id="graphs-carousel" class="carousel-container"></div>
+                    <div id="carousel-dots" class="nav-dots"></div>
+                    <div id="carousel-controls" class="carousel-nav" style="display: none;">
+                        <button class="nav-btn" onclick="moveSlide(-1)">❮</button>
+                        <button class="nav-btn" onclick="moveSlide(1)">❯</button>
+                    </div>
+
+                    <p id="result-message" class="result-message">Great job identifying the lame cows!</p>
+                    <button id="result-action" class="action-btn">Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script>
+        // CSV file path
+        const CSV_FILE_PATH = 'HIT0_answer.csv';
+
+        const LIKERT_OPTIONS = [
+            { value: 'left-extreme', labelKey: 'leftExtreme' },
+            { value: 'left-much', labelKey: 'leftMuch' },
+            { value: 'left-slight', labelKey: 'leftSlight' },
+            { value: 'same', labelKey: 'same' },
+            { value: 'right-slight', labelKey: 'rightSlight' },
+            { value: 'right-much', labelKey: 'rightMuch' },
+            { value: 'right-extreme', labelKey: 'rightExtreme' },
+        ];
+
+        // ========================================
+        // CONFIGURATION: Google Sheets Integration
+        // ========================================
+        // To enable Google Sheets recording:
+        // 1. Follow instructions at the bottom of this file
+        // 2. Replace the URL below with your Google Apps Script Web App URL
+        // 3. Set ENABLE_GOOGLE_SHEETS to true
+        
+        const ENABLE_GOOGLE_SHEETS = true;
+        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxKhQ7EBdFpa0UgbsD-HMtc2QPObCIyzE0iWLCwIqwS1jNAA-WKo9CpnnK9wJkJRwLu/exec';
+        
+        // ========================================
+        
+        // State
+        let comparisons = [];
+        let selections = {};
+
+        // Shuffle array using Fisher-Yates algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Parse CSV data
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const headers = lines[0].split(',');
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                const values = lines[i].split(',');
+                const row = {};
+                headers.forEach((header, idx) => {
+                    row[header] = values[idx];
+                });
+                data.push(row);
+            }
+            
+            return data;
+        }
+
+        // Get level from URL
+        function getLevel() {
+            const params = new URLSearchParams(window.location.search);
+            return parseInt(params.get('level')) || 1; // Default to level 1
+        }
+
+        // Score Mapping
+        const SCORE_MAP = {
+            'left-extreme': -3,
+            'left-much': -2,
+            'left-slight': -1,
+            'same': 0,
+            'right-slight': 1,
+            'right-much': 2,
+            'right-extreme': 3
+        };
+
+        // Load comparisons from CSV
+        async function loadComparisonsFromCSV() {
+            try {
+                const response = await fetch(CSV_FILE_PATH);
+                const text = await response.text();
+                const data = parseCSV(text);
+                
+                // Shuffle the data to randomize the order
+                const shuffledData = shuffleArray(data);
+                
+                // Determine how many pairs to show based on level
+                const currentLevel = getLevel();
+                let pairCount = 3;
+                
+                if (currentLevel === 1) {
+                    pairCount = 1;
+                } else if (currentLevel === 2) {
+                    pairCount = 2;
+                }
+                
+                // Select pairs
+                const selectedData = shuffledData.slice(0, pairCount);
+                
+                // Create pairs from CSV data
+                const pairs = selectedData.map((row, idx) => {
+                    return {
+                        id: `comparison-${idx + 1}`,
+                        questionId: row.question_id,
+                        expertAnswer: parseFloat(row.expert_answer) || 0, // Add Expert Answer
+                        leftVideo: {
+                            id: row.cow_L,
+                            name: `Cow #${row.cow_L}`,
+                            url: row.cow_L_URL,
+                        },
+                        rightVideo: {
+                            id: row.cow_R,
+                            name: `Cow #${row.cow_R}`,
+                            url: row.cow_R_URL,
+                        },
+                    };
+                });
+                
+                return pairs;
+            } catch (error) {
+                console.error('Error loading CSV:', error);
+                alert('Error loading cow comparison data. Please make sure HIT0_answer.csv is in the same folder as this HTML file.');
+                return [];
+            }
+        }
+
+        // Get circle style
+        function getCircleStyle(idx, isSelected) {
+            const size = idx === 3 ? 14 : (idx === 2 || idx === 4 ? 24 : (idx === 1 || idx === 5 ? 30 : 48));
+            const selectedBg = isSelected
+                ? (idx < 3 ? '#1e40af' : idx === 3 ? '#9ca3af' : '#DAA520')
+                : '#ffffff';
+            const borderColor = idx < 3 ? '#1e40af' : (idx === 3 ? '#d1d5db' : '#DAA520');
+            
+            return {
+                width: `${size}px`,
+                height: `${size}px`,
+                backgroundColor: selectedBg,
+                borderColor: borderColor,
+            };
+        }
+
+        // Create video element
+        function createVideoElement(video, side) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'video-wrapper';
+            
+            const title = document.createElement('h3');
+            title.className = 'video-title';
+            title.setAttribute('data-side', side);
+            title.setAttribute('data-desktop-label', side === 'left' ? 'Left Cow' : 'Right Cow');
+            title.setAttribute('data-mobile-label', side === 'left' ? '🔵 Cow A' : '🟠 Cow B');
+            title.textContent = ''; // Text will be set by CSS
+            
+            const videoBox = document.createElement('div');
+            videoBox.className = 'video-box';
+            
+            const videoEl = document.createElement('video');
+            videoEl.src = video.url;
+            videoEl.muted = true;
+            videoEl.loop = true;
+            videoEl.autoplay = true;
+            videoEl.playsInline = true;
+            videoEl.preload = 'metadata';
+            
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'video-loading';
+            loadingDiv.innerHTML = `
+                <div class="loading-spinner"></div>
+                <div>Loading video...</div>
+            `;
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'video-error';
+            errorDiv.textContent = 'Video unavailable';
+            errorDiv.style.display = 'none';
+            
+            videoEl.addEventListener('error', () => {
+                videoEl.style.display = 'none';
+                loadingDiv.style.display = 'none';
+                errorDiv.style.display = 'flex';
+            });
+            
+            videoEl.addEventListener('loadeddata', () => {
+                loadingDiv.style.display = 'none';
+            });
+            
+            videoEl.addEventListener('canplay', () => {
+                loadingDiv.style.display = 'none';
+            });
+            
+            videoEl.play().catch(err => {
+                console.warn('Autoplay failed:', err);
+                loadingDiv.style.display = 'none';
+            });
+            
+            videoBox.appendChild(videoEl);
+            videoBox.appendChild(loadingDiv);
+            videoBox.appendChild(errorDiv);
+            wrapper.appendChild(title);
+            wrapper.appendChild(videoBox);
+            
+            return wrapper;
+        }
+
+        // Create likert scale
+        function createLikertScale(comparisonId) {
+            const container = document.createElement('div');
+            container.className = 'likert-container';
+            
+            const description = document.createElement('p');
+            description.className = 'likert-description';
+            description.textContent = 'Select the option that best describes the lameness difference';
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'likert-options';
+            
+            LIKERT_OPTIONS.forEach((option, idx) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'likert-option';
+                optionDiv.dataset.comparisonId = comparisonId;
+                optionDiv.dataset.value = option.value;
+                optionDiv.dataset.index = idx;
+                
+                const button = document.createElement('button');
+                button.className = 'likert-button';
+                button.dataset.comparisonId = comparisonId;
+                button.dataset.value = option.value;
+                button.setAttribute('type', 'button');
+                
+                const circle = document.createElement('span');
+                circle.className = 'likert-circle';
+                circle.dataset.index = idx;
+                
+                const style = getCircleStyle(idx, false);
+                circle.style.width = style.width;
+                circle.style.height = style.height;
+                circle.style.backgroundColor = style.backgroundColor;
+                circle.style.borderColor = style.borderColor;
+                
+                button.appendChild(circle);
+                
+                const label = document.createElement('div');
+                label.className = 'likert-label';
+                
+                // Only show labels for first and last
+                let labelText = '';
+                if (idx === 0) {
+                    labelText = 'Left more lame'; // Simplified text
+                } else if (idx === LIKERT_OPTIONS.length - 1) {
+                    labelText = 'Right more lame'; // Simplified text
+                }
+                
+                // Set label text
+                label.textContent = labelText;
+                
+                // Make both button and entire card clickable
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    handleChoice(comparisonId, option.value);
+                });
+                
+                optionDiv.addEventListener('click', () => handleChoice(comparisonId, option.value));
+                
+                optionDiv.appendChild(button);
+                optionDiv.appendChild(label);
+                optionsDiv.appendChild(optionDiv);
+            });
+            
+            container.appendChild(description);
+            container.appendChild(optionsDiv);
+            
+            return container;
+        }
+
+        // Create comparison card
+        function createComparisonCard(pair, index) {
+            const card = document.createElement('div');
+            card.className = 'comparison-card';
+            card.dataset.comparisonId = pair.id;
+            
+            const title = document.createElement('h2');
+            title.className = 'comparison-title';
+            title.textContent = `Comparison ${index + 1}`;
+            
+            const videoContainer = document.createElement('div');
+            videoContainer.className = 'video-container';
+            
+            const leftVideo = createVideoElement(pair.leftVideo, 'left');
+            const rightVideo = createVideoElement(pair.rightVideo, 'right');
+            
+            videoContainer.appendChild(leftVideo);
+            videoContainer.appendChild(rightVideo);
+            
+            const likertScale = createLikertScale(pair.id);
+            
+            card.appendChild(title);
+            card.appendChild(videoContainer);
+            card.appendChild(likertScale);
+            
+            return card;
+        }
+
+        // Handle choice selection
+        function handleChoice(comparisonId, value) {
+            selections[comparisonId] = value;
+            
+            // Update visual feedback for this comparison
+            const card = document.querySelector(`.comparison-card[data-comparison-id="${comparisonId}"]`);
+            const optionDivs = card.querySelectorAll('.likert-option');
+            
+            optionDivs.forEach((optionDiv, idx) => {
+                const isSelected = optionDiv.dataset.value === value;
+                const circle = optionDiv.querySelector('.likert-circle');
+                
+                // Update circle style
+                const style = getCircleStyle(parseInt(optionDiv.dataset.index), isSelected);
+                circle.style.backgroundColor = style.backgroundColor;
+                
+                // Add/remove selected class for mobile styling
+                if (isSelected) {
+                    optionDiv.classList.add('selected');
+                } else {
+                    optionDiv.classList.remove('selected');
+                }
+            });
+            
+            // Check if all comparisons are selected
+            updateSubmitButton();
+        }
+
+        // Update submit button state
+        function updateSubmitButton() {
+            const submitButton = document.getElementById('submit-button');
+            const allSelected = Object.keys(selections).length === comparisons.length;
+            submitButton.disabled = !allSelected;
+        }
+
+        // Send results to Google Sheets
+        async function sendToGoogleSheets(results) {
+            if (!ENABLE_GOOGLE_SHEETS || !GOOGLE_SHEETS_URL || GOOGLE_SHEETS_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+                return { success: false, message: 'Google Sheets not configured' };
+            }
+            
+            try {
+                const timestamp = new Date().toISOString();
+                const sessionId = Date.now().toString();
+                
+                // Prepare data for Google Sheets
+                const sheetsData = results.map(r => ({
+                    timestamp: timestamp,
+                    sessionId: sessionId,
+                    comparison: r.Comparison,
+                    leftCow: r['Left Cow'],
+                    rightCow: r['Right Cow'],
+                    selection: r.Selection,
+                }));
+                
+                const response = await fetch(GOOGLE_SHEETS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ data: sheetsData }),
+                });
+                
+                return { success: true, message: 'Data sent to Google Sheets' };
+            } catch (error) {
+                console.error('Error sending to Google Sheets:', error);
+                return { success: false, message: error.message };
+            }
+        }
+
+        // Carousel Logic
+        let currentCarouselIndex = 0;
+        
+        window.moveSlide = function(n) {
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.dot');
+            if (slides.length === 0) return;
+            
+            currentCarouselIndex += n;
+            
+            if (currentCarouselIndex >= slides.length) currentCarouselIndex = 0;
+            if (currentCarouselIndex < 0) currentCarouselIndex = slides.length - 1;
+            
+            slides.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+            
+            slides[currentCarouselIndex].classList.add('active');
+            if(dots[currentCarouselIndex]) dots[currentCarouselIndex].classList.add('active');
+        };
+        
+        window.setSlide = function(n) {
+            currentCarouselIndex = n;
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.dot');
+            
+            slides.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+            
+            slides[currentCarouselIndex].classList.add('active');
+            if(dots[currentCarouselIndex]) dots[currentCarouselIndex].classList.add('active');
+        }
+
+        // Handle submit
+        async function handleSubmit() {
+            const submitButton = document.getElementById('submit-button');
+            submitButton.disabled = true;
+            
+            // Show Overlay
+            const overlay = document.getElementById('grading-overlay');
+            const loadingDiv = document.getElementById('grading-loading');
+            const resultDiv = document.getElementById('grading-result');
+            
+            overlay.style.display = 'flex';
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            // Calculate Deviation and Generate Slides
+            let totalDeviation = 0;
+            const carouselContainer = document.getElementById('graphs-carousel');
+            const dotsContainer = document.getElementById('carousel-dots');
+            carouselContainer.innerHTML = '';
+            dotsContainer.innerHTML = '';
+            
+            comparisons.forEach((comp, idx) => {
+                const userVal = SCORE_MAP[selections[comp.id]] || 0;
+                const expertVal = comp.expertAnswer;
+                const diff = Math.abs(userVal - expertVal).toFixed(2);
+                totalDeviation += parseFloat(diff);
+                
+                // Graph Position (0 -> 90%, 2 -> 10%)
+                let graphPos = 90 - (diff * 40);
+                graphPos = Math.max(5, Math.min(95, graphPos));
+                
+                // Create Slide
+                const slide = document.createElement('div');
+                slide.className = `carousel-slide ${idx === 0 ? 'active' : ''}`;
+                slide.innerHTML = `
+                    <h3 style="font-size: 1rem; color: #4b5563; margin-bottom: 0.5rem;">Question ${idx + 1}</h3>
+                    <div class="graph-container-small">
+                        <svg class="bell-curve" viewBox="0 0 300 150" preserveAspectRatio="none">
+                            <path d="M0,150 C60,150 100,20 150,20 C200,20 240,150 300,150" />
+                        </svg>
+                        <div class="marker" style="left: ${graphPos}%">
+                            <div class="marker-label">You: ${diff} SD</div>
+                        </div>
+                    </div>
+                `;
+                carouselContainer.appendChild(slide);
+                
+                // Create Dot
+                if (comparisons.length > 1) {
+                    const dot = document.createElement('div');
+                    dot.className = `dot ${idx === 0 ? 'active' : ''}`;
+                    dot.onclick = () => window.setSlide(idx);
+                    dotsContainer.appendChild(dot);
+                }
+            });
+            
+            // Show/Hide Controls
+            const controls = document.getElementById('carousel-controls');
+            if (comparisons.length > 1) {
+                controls.style.display = 'flex';
+                dotsContainer.style.display = 'flex';
+            } else {
+                controls.style.display = 'none';
+                dotsContainer.style.display = 'none';
+            }
+            
+            // Reset Carousel Index
+            currentCarouselIndex = 0;
+            
+            const avgDeviation = comparisons.length > 0 ? (totalDeviation / comparisons.length).toFixed(2) : 0;
+            
+            // Simulate processing delay (1.5s)
+            await new Promise(r => setTimeout(r, 1500));
+            
+            // Score Logic based on Deviation
+            let score = 0;
+            if (avgDeviation <= 1.0) score = 3;
+            else if (avgDeviation <= 2.0) score = 2;
+            else if (avgDeviation <= 3.0) score = 1;
+            else score = 0;
+            
+            loadingDiv.style.display = 'none';
+            resultDiv.style.display = 'block';
+            
+            const stars = document.querySelectorAll('.result-star');
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+            const actionBtn = document.getElementById('result-action');
+            
+            // Reset stars
+            stars.forEach(s => s.classList.remove('gold'));
+            
+            // Update Message
+            const devText = `<br><span style="font-size: 0.9em; color: #666; display: block; margin-top: 0.5rem;">Avg Deviation: <strong>${avgDeviation}</strong> SD</span>`;
+            
+            if (score === 0) {
+                // Fail state
+                title.textContent = getTranslation('levelFailed');
+                title.style.color = "#ef4444";
+                message.innerHTML = getTranslation('failMsg') + devText;
+                actionBtn.textContent = getTranslation('tryAgain');
+                actionBtn.className = "action-btn retry";
+                actionBtn.onclick = () => window.location.reload();
+            } else {
+                // Success state
+                title.textContent = getTranslation('levelComplete');
+                title.style.color = "#10b981";
+                
+                // Animate stars
+                for (let i = 0; i < score; i++) {
+                    setTimeout(() => stars[i].classList.add('gold'), i * 200);
+                }
+                
+                if (score === 3) message.innerHTML = getTranslation('perfectMsg') + devText;
+                else if (score === 2) message.innerHTML = getTranslation('greatMsg') + devText;
+                else message.innerHTML = getTranslation('goodMsg') + devText;
+                
+                // SAVE PROGRESS
+                const currentLevel = getLevel();
+                
+                // 1. Unlock next level
+                const maxUnlocked = parseInt(localStorage.getItem('cowGame_maxLevel') || '1');
+                if (currentLevel >= maxUnlocked) {
+                    localStorage.setItem('cowGame_maxLevel', currentLevel + 1);
+                }
+                
+                // 2. Save stars for this level
+                const allStars = JSON.parse(localStorage.getItem('cowGame_stars') || '{}');
+                if (!allStars[currentLevel] || score > allStars[currentLevel]) {
+                    allStars[currentLevel] = score;
+                    localStorage.setItem('cowGame_stars', JSON.stringify(allStars));
+                }
+                
+                // Save total deviation
+                localStorage.setItem('cowGame_lastDeviation', avgDeviation);
+                
+                actionBtn.className = "action-btn";
+                
+                if (currentLevel === 6) {
+                    actionBtn.textContent = "See Final Results";
+                    actionBtn.onclick = () => window.location.href = "results.html";
+                } else {
+                    actionBtn.textContent = getTranslation('continueMap');
+                    actionBtn.onclick = () => window.location.href = "levels.html";
+                }
+                
+                // Trigger confetti
+                createConfetti();
+            }
+            
+            // Save to Google Sheets silently if enabled
+            if (ENABLE_GOOGLE_SHEETS) {
+                const results = comparisons.map(comp => ({
+                    'Comparison': comp.id,
+                    'Left Cow': comp.leftVideo.id,
+                    'Right Cow': comp.rightVideo.id,
+                    'Selection': selections[comp.id],
+                    'Score': score,
+                    'Deviation': Math.abs((SCORE_MAP[selections[comp.id]] || 0) - comp.expertAnswer)
+                }));
+                sendToGoogleSheets(results).catch(console.error);
+            }
+        }
+
+        // Initialize the page
+        async function init() {
+            comparisons = await loadComparisonsFromCSV();
+            
+            if (comparisons.length === 0) {
+                return; // Error loading CSV, stop initialization
+            }
+            
+            const container = document.getElementById('comparisons-container');
+            comparisons.forEach((pair, index) => {
+                const card = createComparisonCard(pair, index);
+                container.appendChild(card);
+            });
+            
+            const submitButton = document.getElementById('submit-button');
+            submitButton.addEventListener('click', handleSubmit);
+        }
+
+        // Start when page loads
+        window.addEventListener('DOMContentLoaded', init);
+
+        /*
+        ========================================
+        GOOGLE SHEETS INTEGRATION INSTRUCTIONS
+        ========================================
+        
+        To automatically save submission results to Google Sheets, follow these steps:
+        
+        STEP 1: Create a Google Sheet
+        ----------------
+        1. Go to https://sheets.google.com
+        2. Create a new spreadsheet
+        3. Name it something like "Cow Lameness Comparison Results"
+        4. Create headers in the first row:
+           A1: Timestamp
+           B1: Session ID
+           C1: Comparison
+           D1: Left Cow
+           E1: Right Cow
+           F1: Selection
+        
+        STEP 2: Create Google Apps Script
+        ----------------
+        1. In your Google Sheet, click "Extensions" > "Apps Script"
+        2. Delete any existing code
+        3. Paste this code:
+        
+        ```javascript
+        function doPost(e) {
+          try {
+            var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+            var data = JSON.parse(e.postData.contents);
+            
+            // Add each comparison result as a new row
+            data.data.forEach(function(row) {
+              sheet.appendRow([
+                row.timestamp,
+                row.sessionId,
+                row.comparison,
+                row.leftCow,
+                row.rightCow,
+                row.selection
+              ]);
+            });
+            
+            return ContentService.createTextOutput(JSON.stringify({
+              'status': 'success',
+              'message': 'Data added successfully'
+            })).setMimeType(ContentService.MimeType.JSON);
+            
+          } catch (error) {
+            return ContentService.createTextOutput(JSON.stringify({
+              'status': 'error',
+              'message': error.toString()
+            })).setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+        ```
+        
+        4. Click "Save" (💾 icon)
+        5. Click "Deploy" > "New deployment"
+        6. Click the gear icon ⚙️ next to "Select type" and choose "Web app"
+        7. Configure:
+           - Description: "Cow Lameness Data Collection"
+           - Execute as: "Me"
+           - Who has access: "Anyone" (or "Anyone with the link")
+        8. Click "Deploy"
+        9. Copy the "Web app URL" (it will look like: 
+           https://script.google.com/macros/s/XXXXXXXXXX/exec)
+        10. Click "Done"
+        
+        STEP 3: Configure This HTML File
+        ----------------
+        1. Open this HTML file in a text editor
+        2. Find the CONFIGURATION section near the top of the JavaScript
+        3. Set ENABLE_GOOGLE_SHEETS to true
+        4. Replace 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE' with your Web app URL
+        5. Save the file
+        
+        Example:
+        const ENABLE_GOOGLE_SHEETS = true;
+        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/XXXXXXXXXX/exec';
+        
+        STEP 4: Test
+        ----------------
+        1. Open the HTML file in a browser
+        2. Complete all 3 comparisons
+        3. Click "Submit All Comparisons"
+        4. Check your Google Sheet - the results should appear!
+        
+        ALTERNATIVE OPTIONS:
+        ========================================
+        
+        If you don't want to use Google Sheets, here are other options:
+        
+        1. EMAIL RESULTS:
+           - Use a service like FormSubmit (https://formsubmit.co/)
+           - Or EmailJS (https://www.emailjs.com/)
+           - Results will be emailed to you
+        
+        2. SAVE LOCALLY:
+           - Results are already logged to browser console (press F12)
+           - You can manually copy/paste from there
+        
+        3. USE A DATABASE:
+           - Set up Firebase, Supabase, or similar
+           - Create an API endpoint to receive the data
+        
+        4. DOWNLOAD AS CSV:
+           - Add a download button that creates a CSV file
+           - Users download the file and send it to you
+        
+        For more help, contact your web developer or see the documentation
+        at the URLs mentioned above.
+        */
+    </script>
+</body>
+</html>
+

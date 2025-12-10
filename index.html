@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cow Lameness Training</title>
+    <style>
+        :root {
+            --primary: #4299e1;
+            --primary-dark: #3182ce;
+            --accent: #48bb78;
+            --text: #2d3748;
+            --bg: #f7fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            background: linear-gradient(180deg, #e6fffa 0%, #ebf8ff 100%);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #2c5282;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        p.subtitle {
+            font-size: 1.25rem;
+            color: #4a5568;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-start {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 1.25rem 3.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px 0 rgba(66, 153, 225, 0.39);
+        }
+
+        .btn-start:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(66, 153, 225, 0.39);
+        }
+
+        /* Image styling */
+        .hero-image {
+            max-width: 300px;
+            height: auto;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .hero-image { max-width: 220px; }
+        }
+        
+        .lang-btn-fixed {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            border: 1px solid #ccc;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <button onclick="toggleLanguage()" class="lang-btn lang-btn-fixed">FR</button>
+
+    <div class="hero">
+        <!-- Decorative backgrounds -->
+        <div class="decor-circle c1"></div>
+        <div class="decor-circle c2"></div>
+        <div class="decor-circle c3"></div>
+
+        <div class="hero-content">
+            <!-- 1. Title -->
+            <h1 data-i18n="heroTitle">Master Cow Lameness Detection</h1>
+            
+            <!-- 2. Start Button -->
+            <a href="levels.html" class="btn-start" data-i18n="startBtn" style="margin-bottom: 1rem;">Start Training</a>
+            
+            <!-- 3. Upload Link -->
+            <div style="margin-bottom: 2rem;">
+                <a href="upload.html" style="text-decoration: underline; color: #4a5568; cursor: pointer; font-weight: 500;" data-i18n="uploadLink">Upload my cow videos</a>
+            </div>
+
+            <!-- 4. Cow Image (Clickable) -->
+            <a href="levels.html" style="display: inline-block; cursor: pointer;">
+                <img src="Photos/cow_head.png" alt="Cow Mascot" class="hero-image" title="Start Training">
+            </a>
+
+            <!-- 5. Subtitle -->
+            <p class="subtitle" data-i18n="heroSubtitle">
+                Train your eye with our interactive comparison levels. 
+                Identify lameness patterns and improve your accuracy step by step.
+            </p>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            applyLanguage(localStorage.getItem('cowGame_lang') || 'en');
+        });
+    </script>
+</body>
+</html>
+

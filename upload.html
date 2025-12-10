@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f7fafc;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 1.1rem;
+            color: #718096;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #4299e1;
+            border-bottom-color: #4299e1;
+        }
+
+        .tab-btn:hover {
+            color: #2b6cb0;
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Upload Section */
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 1rem;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: #718096;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* Ranking Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-high { background-color: #feb2b2; color: #9b2c2c; }
+        .badge-mod { background-color: #fefcbf; color: #975a16; }
+        .badge-low { background-color: #c6f6d5; color: #276749; }
+
+        .progress-bar {
+            width: 100px;
+            height: 8px;
+            background-color: #edf2f7;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4299e1;
+        }
+        
+        /* Profile Styles (Copied from profile.html roughly) */
+        .profile-form { max-width: 500px; margin: 0 auto; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 600; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e0; border-radius: 0.5rem; }
+        .btn-save { background: #48bb78; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: bold; width: 100%; }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="back-btn">← Back to Home</a>
+        <span style="font-weight: bold; color: #2d3748;" data-i18n="dashboardTitle">Dashboard</span>
+        
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" class="lang-btn" style="border: 1px solid #ccc; background: white; padding: 5px 10px; border-radius: 5px; cursor: pointer;">FR</button>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('upload')" data-i18n="tabUpload">Upload Video</button>
+            <button class="tab-btn" onclick="switchTab('account')" data-i18n="tabAccount">My Account</button>
+            <button class="tab-btn" onclick="switchTab('results')" data-i18n="tabResults">View My Results</button>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="upload" class="section active">
+            <h2 data-i18n="uploadHeader">Upload Cow Video</h2>
+            <p style="color: #718096; margin-bottom: 2rem;" data-i18n="uploadDesc">Upload a video of a walking cow for analysis.</p>
+            
+            <div class="upload-area" onclick="alert('Upload dialog would open here')">
+                <span class="upload-icon">☁️</span>
+                <h3 data-i18n="clickToUpload">Click to upload or drag and drop</h3>
+                <p>MP4, MOV or AVI (MAX. 500MB)</p>
+            </div>
+        </div>
+
+        <!-- Account Section -->
+        <div id="account" class="section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Profile Settings</h2>
+            <div class="profile-form">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="width: 100px; height: 100px; background: #edf2f7; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 3rem;">👤</div>
+                </div>
+                <form onsubmit="event.preventDefault(); alert('Profile Saved!');">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" value="Trainee_01">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" value="trainee@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Organization</label>
+                        <input type="text" value="UBC Dairy Research">
+                    </div>
+                    <button class="btn-save">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Lameness Rankings</h2>
+                <button style="padding: 0.5rem 1rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.5rem; cursor: pointer;">Export CSV</button>
+            </div>
+
+            <div style="margin-bottom: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="background: #ebf8ff; padding: 1.5rem; border-radius: 0.5rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: #2b6cb0;">30</div>
+                    <div style="color: #4a5568;">Total Cows Analyzed</div>
+                </div>
+                <div style="background: #f0fff4; padding: 1.5rem; border-radius: 0.5rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: #276749;">12.5</div>
+                    <div style="color: #4a5568;">Avg Lameness Score</div>
+                </div>
+            </div>
+
+            <table id="ranking-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Video</th>
+                        <th>Cow ID</th>
+                        <th>Score</th>
+                        <th>Risk Level</th>
+                        <th>Deviation</th>
+                    </tr>
+                </thead>
+                <tbody id="ranking-body">
+                    <!-- JS will populate this -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="video-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 1rem; border-radius: 0.5rem; max-width: 800px; width: 90%;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <h3 id="modal-title">Cow Video</h3>
+                <button onclick="document.getElementById('video-modal').style.display='none'" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; background: #000;">
+                <video id="modal-video" controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></video>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translation Script -->
+    <script src="translations.js?v=2"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply language
+            const lang = localStorage.getItem('cowGame_lang') || 'en';
+            if (typeof applyLanguage === 'function') {
+                applyLanguage(lang);
+            } else {
+                console.error('applyLanguage function not found');
+            }
+            
+            loadCowData();
+        });
+
+        function switchTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update button
+            const btns = document.querySelectorAll('.tab-btn');
+            if(tabId === 'upload') btns[0].classList.add('active');
+            if(tabId === 'account') btns[1].classList.add('active');
+            if(tabId === 'results') btns[2].classList.add('active');
+        }
+
+        function openVideo(url, id) {
+            const modal = document.getElementById('video-modal');
+            const video = document.getElementById('modal-video');
+            document.getElementById('modal-title').textContent = 'Cow #' + id;
+            video.src = url;
+            modal.style.display = 'flex';
+            video.play();
+        }
+
+        // Load Data
+        async function loadCowData() {
+            try {
+                const response = await fetch('HIT0_answer.csv');
+                const text = await response.text();
+                
+                const lines = text.trim().split('\n');
+                const cowsMap = new Map(); // Map to store unique cows
+                
+                // Parse CSV
+                for (let i = 1; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    const cols = lines[i].split(',');
+                    
+                    // Extract Left Cow
+                    if (cols[0] && cols[2]) {
+                        cowsMap.set(cols[0], cols[2]);
+                    }
+                    // Extract Right Cow
+                    if (cols[1] && cols[3]) {
+                        cowsMap.set(cols[1], cols[3]);
+                    }
+                }
+                
+                const cows = [];
+                cowsMap.forEach((url, id) => {
+                    // Generate random score
+                    const score = Math.random() * 100;
+                    let risk = 'Low';
+                    let badgeClass = 'badge-low';
+                    if(score > 70) { risk = 'High'; badgeClass = 'badge-high'; }
+                    else if(score > 40) { risk = 'Moderate'; badgeClass = 'badge-mod'; }
+                    
+                    cows.push({
+                        id: id,
+                        url: url,
+                        score: score.toFixed(1),
+                        risk: risk,
+                        badgeClass: badgeClass,
+                        deviation: (Math.random() * 2).toFixed(2)
+                    });
+                });
+                
+                // Sort by score
+                cows.sort((a,b) => b.score - a.score);
+                
+                // Render
+                const tbody = document.getElementById('ranking-body');
+                tbody.innerHTML = ''; // Clear
+                
+                cows.forEach((cow, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>#${idx + 1}</td>
+                        <td>
+                            <div style="width: 80px; height: 60px; background: #000; overflow: hidden; border-radius: 4px;">
+                                <video src="${cow.url}" muted autoplay loop playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                            </div>
+                        </td>
+                        <td>Cow #${cow.id}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span>${cow.score}</span>
+                                <div class="progress-bar"><div class="progress-fill" style="width: ${cow.score}%"></div></div>
+                            </div>
+                        </td>
+                        <td><span class="badge ${cow.badgeClass}">${cow.risk}</span></td>
+                        <td>±${cow.deviation}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                
+                // Update stats
+                document.querySelector('.section#results h2').textContent = `Lameness Rankings (${cows.length} Cows)`;
+                
+            } catch (e) {
+                console.error(e);
+                document.getElementById('ranking-body').innerHTML = '<tr><td colspan="6">Error loading data. Please run from a server.</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

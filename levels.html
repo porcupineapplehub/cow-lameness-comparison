@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Levels</title>
+    <style>
+        :root {
+            --level-completed: #ffd700;
+            --level-active: #58cc02;
+            --level-locked: #e5e5e5;
+            --path-color: #e5e5e5;
+            --bg: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #afafaf;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            color: #afafaf;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .map-container {
+            padding: 4rem 2rem;
+            max-width: 400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Level Nodes */
+        .level-node {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 20px 0;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+            z-index: 2;
+            text-decoration: none;
+        }
+
+        .level-node:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        /* Colors */
+        .level-node.active {
+            background-color: var(--level-active);
+        }
+        
+        .level-node.locked {
+            background-color: var(--level-locked);
+            cursor: not-allowed;
+            color: #afafaf;
+            box-shadow: 0 8px 0 #cecece;
+        }
+        
+        .level-node.completed {
+            background-color: var(--level-completed);
+        }
+
+        /* Winding Path (SVG behind) */
+        .path-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Staggering the nodes left/right */
+        .node-row {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            position: relative; /* Create positioning context */
+            z-index: 2; /* Ensure above SVG path */
+        }
+        
+        .node-row:nth-child(odd) { transform: translateX(-40px); }
+        .node-row:nth-child(even) { transform: translateX(40px); }
+
+        /* Stars for completed levels */
+        .stars {
+            position: absolute;
+            bottom: -20px;
+            display: flex;
+            gap: 4px;
+        }
+        .star {
+            color: #ffd700;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .map-container { padding: 2rem 1rem; }
+            .level-node { width: 70px; height: 70px; font-size: 1.5rem; }
+        }
+
+        /* DECORATIONS - IMAGES */
+        .decor-item {
+            position: absolute;
+            z-index: 1;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 2px rgba(0,0,0,0.1));
+        }
+        
+        .decor-img {
+            width: auto;
+            height: auto;
+        }
+
+        /* Image specific sizing */
+        .img-cow-whole { height: 60px; }
+        .img-farmer-cow { height: 80px; }
+
+        /* Keep SVG styles for grass/tree */
+        .svg-tree { width: 60px; height: auto; }
+        .svg-grass { width: 40px; height: auto; }
+
+        /* Animations */
+        .img-cow-whole { animation: bounce 3s infinite ease-in-out; }
+        .svg-grass { animation: sway 3s infinite ease-in-out alternate; }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        @keyframes sway {
+            from { transform: rotate(-5deg); }
+            to { transform: rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="back-btn">✕</a>
+        <span class="title" data-i18n="unit1">Unit 1</span>
+        <div class="controls" style="display: flex; gap: 10px;">
+            <a href="results.html" style="text-decoration: none; border: 1px solid #ccc; background: white; padding: 5px 10px; border-radius: 5px; font-size: 1.2rem;" title="Performance">📊</a>
+            <a href="upload.html" style="text-decoration: none; border: 1px solid #ccc; background: white; padding: 5px 10px; border-radius: 5px; font-size: 1.2rem;" title="My Dashboard">👤</a>
+            <button onclick="toggleLanguage()" class="lang-btn" style="border: 1px solid #ccc; background: white; padding: 5px 10px; border-radius: 5px; cursor: pointer;">FR</button>
+            <button onclick="resetProgress()" style="border: 1px solid #ccc; background: white; padding: 5px 10px; border-radius: 5px; cursor: pointer; color: #666;" data-i18n="reset">Reset</button>
+        </div>
+    </header>
+
+    <!-- Translations -->
+    <script src="translations.js"></script>
+    <script>
+        function resetProgress() {
+            if(confirm(getTranslation('resetConfirm'))) {
+                localStorage.clear();
+                window.location.reload();
+            }
+        }
+    </script>
+
+    <div class="map-container">
+        <!-- Path SVG -->
+        <svg class="path-svg" viewBox="0 0 400 800" preserveAspectRatio="none">
+            <path d="M 160,100 Q 100,180 240,260 T 160,420 T 240,580" 
+                  fill="none" stroke="#e5e5e5" stroke-width="12" stroke-dasharray="10 10" />
+        </svg>
+
+        <!-- Decorations -->
+        
+        <!-- SVG DEFINITIONS (Hidden) - Only keeping Tree and Grass -->
+        <svg style="display: none;">
+            <!-- Tree Icon -->
+            <symbol id="icon-tree" viewBox="0 0 100 100">
+                <g>
+                    <rect x="42" y="70" width="16" height="25" fill="#8B4513"/>
+                    <path d="M50,10 L20,60 L80,60 Z" fill="#228B22"/>
+                    <path d="M50,30 L25,75 L75,75 Z" fill="#228B22"/>
+                </g>
+            </symbol>
+
+            <!-- Grass Icon -->
+            <symbol id="icon-grass" viewBox="0 0 100 100">
+                <path d="M20,90 Q25,50 10,30 M35,90 Q40,40 45,20 M50,90 Q60,50 80,30" stroke="#32CD32" stroke-width="6" fill="none" stroke-linecap="round"/>
+            </symbol>
+        </svg>
+
+        <!-- PLACED ITEMS -->
+        
+        <!-- Top Left Tree -->
+        <svg class="decor-item svg-tree" style="top: 50px; left: 10px;"><use href="#icon-tree"/></svg>
+        
+        <!-- Grass clumps -->
+        <svg class="decor-item svg-grass" style="top: 120px; left: 60px;"><use href="#icon-grass"/></svg>
+        <svg class="decor-item svg-grass" style="top: 80px; right: 40px;"><use href="#icon-grass"/></svg>
+        
+        <!-- Right Cow (Image) -->
+        <img src="Photos/cow_whole.png" class="decor-item decor-img img-cow-whole" style="top: 180px; right: 10px; transform: scaleX(-1);">
+        
+        <!-- More grass -->
+        <svg class="decor-item svg-grass" style="top: 230px; right: 80px;"><use href="#icon-grass"/></svg>
+
+        <!-- Left Farmer & Cow (Removed) -->
+        
+        <svg class="decor-item svg-grass" style="top: 380px; left: 80px;"><use href="#icon-grass"/></svg>
+
+        <!-- Bottom Right Tree -->
+        <svg class="decor-item svg-tree" style="top: 450px; right: 10px;"><use href="#icon-tree"/></svg>
+        
+        <!-- Bottom Left Cow (Image) -->
+        <img src="Photos/cow_whole.png" class="decor-item decor-img img-cow-whole" style="top: 520px; left: 10px;">
+
+        <!-- Bottom grass -->
+        <svg class="decor-item svg-grass" style="top: 600px; right: 50px;"><use href="#icon-grass"/></svg>
+        
+        <!-- Bottom Left Tree -->
+        <svg class="decor-item svg-tree" style="top: 650px; left: 20px;"><use href="#icon-tree"/></svg>
+
+        <!-- Level 1 -->
+        <div class="node-row">
+            <div class="level-node locked" data-level="1">1</div>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="node-row">
+            <div class="level-node locked" data-level="2">2</div>
+        </div>
+
+        <!-- Level 3 -->
+        <div class="node-row">
+            <div class="level-node locked" data-level="3">3</div>
+        </div>
+
+        <!-- Level 4 -->
+        <div class="node-row">
+            <div class="level-node locked" data-level="4">4</div>
+        </div>
+
+        <!-- Level 5 -->
+        <div class="node-row">
+            <div class="level-node locked" data-level="5">5</div>
+        </div>
+        
+        <!-- Boss Level -->
+        <div class="node-row">
+            <div class="level-node locked" data-level="6" style="width: 100px; height: 100px; border-radius: 30px;">BOSS</div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply Language
+            applyLanguage(localStorage.getItem('cowGame_lang') || 'en');
+
+            // Get progress from local storage
+            const maxUnlocked = parseInt(localStorage.getItem('cowGame_maxLevel') || '1');
+            const allStars = JSON.parse(localStorage.getItem('cowGame_stars') || '{}');
+            
+            const nodes = document.querySelectorAll('.level-node');
+            
+            nodes.forEach(node => {
+                const level = parseInt(node.getAttribute('data-level'));
+                
+                // Reset classes
+                node.className = 'level-node';
+                node.innerHTML = level === 6 ? 'BOSS' : level; // Reset content
+                
+                // 1. Handle State (Locked / Active / Completed)
+                if (level < maxUnlocked) {
+                    // Completed
+                    node.classList.add('completed');
+                    makeClickable(node, level);
+                } else if (level === maxUnlocked) {
+                    // Current Active Level
+                    node.classList.add('active');
+                    makeClickable(node, level);
+                } else {
+                    // Locked
+                    node.classList.add('locked');
+                    
+                    // SPECIAL: Make Boss level clickable even if locked (Demo mode)
+                    if (level === 6) {
+                        makeClickable(node, level);
+                        node.style.opacity = "0.7"; // Visual cue it's special
+                        node.title = "Demo Mode: Always Clickable";
+                    }
+                }
+                
+                // 2. Render Stars if available
+                if (allStars[level] !== undefined) {
+                    const score = allStars[level];
+                    const starsDiv = document.createElement('div');
+                    starsDiv.className = 'stars';
+                    
+                    // Create 3 stars
+                    for (let i = 1; i <= 3; i++) {
+                        const star = document.createElement('span');
+                        star.className = 'star';
+                        star.textContent = i <= score ? '★' : '☆';
+                        starsDiv.appendChild(star);
+                    }
+                    node.appendChild(starsDiv);
+                }
+            });
+            
+            function makeClickable(node, level) {
+                // Wrap in anchor tag or add click listener
+                // Since we can't easily wrap existing element, we'll add a click listener
+                node.style.cursor = 'pointer';
+                node.addEventListener('click', () => {
+                    window.location.href = `game.html?level=${level}`;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
